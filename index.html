@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meridian FX — Currency Converter</title>
+    <meta
+      name="description"
+      content="Real-time multi-currency converter with offline fallback rates, five-language localization including Arabic RTL, quick comparison tables, and local conversion history."
+    />
+    <meta property="og:title" content="Meridian FX — Currency Converter" />
+    <meta
+      property="og:description"
+      content="Real-time multi-currency converter with offline fallback rates, five-language localization including Arabic RTL, quick comparison tables, and local conversion history."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Prevent theme flash before stylesheet and script initialize -->
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('meridian_fx_theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Editorial & Tabular Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Three-Zone Top Bar -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#converter-section" class="brand-wordmark" data-i18n="brandName">
+          Meridian FX
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#converter-section" class="nav-link" data-i18n="navConverter">Converter</a>
+          <a href="#comparison-section" class="nav-link" data-i18n="navComparison">Quick Table</a>
+          <a href="#history-section" class="nav-link" data-i18n="navHistory">History</a>
+        </nav>
+
+        <div class="header-controls">
+          <div class="lang-control">
+            <label for="language-select" class="sr-only" data-i18n="languageLabel">
+              Interface language
+            </label>
+            <select id="language-select" class="select-control header-select" aria-label="Interface language">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle-btn"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              id="theme-icon-moon"
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <svg
+              id="theme-icon-sun"
+              class="btn-icon hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <span id="theme-toggle-label" class="theme-label">Dark</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Intro Header -->
+      <section class="intro-block" aria-labelledby="hero-title">
+        <p class="intro-eyebrow" data-i18n="heroEyebrow">Global Foreign Exchange</p>
+        <h1 id="hero-title" class="hero-title" data-i18n="heroTitle">Currency Converter</h1>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">
+          Convert across 24 major world currencies with live market rates and automatic offline fallback.
+        </p>
+      </section>
+
+      <!-- Workspace Grid -->
+      <div class="workspace-grid">
+        <!-- Left Primary Column: Converter & History -->
+        <div class="primary-column">
+          <!-- Converter Surface -->
+          <section id="converter-section" class="surface-card converter-card" aria-labelledby="converter-heading">
+            <div class="card-header">
+              <h2 id="converter-heading" class="card-title" data-i18n="converterHeading">
+                Convert Currency
+              </h2>
+              <div id="rate-status" class="rate-status" role="status" aria-live="polite">
+                <svg
+                  id="status-icon-live"
+                  class="status-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <svg
+                  id="status-icon-offline"
+                  class="status-icon hidden"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                  <path d="M12 9v4" />
+                  <path d="M12 17h.01" />
+                </svg>
+                <span id="rate-status-text">Fetching live market rates...</span>
+              </div>
+            </div>
+
+            <form id="converter-form" class="converter-form" novalidate>
+              <!-- Amount Field -->
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="amount-input" class="field-label" data-i18n="amountLabel">
+                    Amount
+                  </label>
+                  <div class="quick-amounts" role="group" aria-label="Quick amounts" data-i18n-aria="quickAmountsLabel">
+                    <button type="button" class="quick-amt-btn" data-amount="10">10</button>
+                    <button type="button" class="quick-amt-btn" data-amount="100">100</button>
+                    <button type="button" class="quick-amt-btn" data-amount="500">500</button>
+                    <button type="button" class="quick-amt-btn" data-amount="1000">1,000</button>
+                  </div>
+                </div>
+
+                <div class="amount-input-wrap">
+                  <span id="amount-currency-symbol" class="currency-prefix" aria-hidden="true">$</span>
+                  <input
+                    id="amount-input"
+                    name="amount"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    value="100"
+                    class="amount-input"
+                    aria-describedby="amount-error"
+                    placeholder="Enter amount"
+                  />
+                </div>
+
+                <p id="amount-error" class="field-error hidden" role="alert"></p>
+              </div>
+
+              <!-- Currency Pair Row -->
+              <div class="currency-pair-row">
+                <div class="field-group">
+                  <label for="from-currency" class="field-label" data-i18n="fromLabel">From</label>
+                  <select id="from-currency" name="fromCurrency" class="select-control currency-select"></select>
+                </div>
+
+                <div class="swap-cell">
+                  <button
+                    type="button"
+                    id="swap-button"
+                    class="swap-btn"
+                    aria-label="Swap source and target currencies"
+                    title="Swap currencies"
+                  >
+                    <svg
+                      class="swap-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 3 4 7l4 4" />
+                      <path d="M4 7h16" />
+                      <path d="m16 21 4-4-4-4" />
+                      <path d="M20 17H4" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="field-group">
+                  <label for="to-currency" class="field-label" data-i18n="toLabel">To</label>
+                  <select id="to-currency" name="toCurrency" class="select-control currency-select"></select>
+                </div>
+              </div>
+
+              <!-- Network Fallback Notice (only visible if API fails) -->
+              <div id="network-notice" class="network-notice hidden" role="status">
+                <svg
+                  class="notice-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" x2="12" y1="8" y2="12" />
+                  <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+                <span id="network-notice-text"></span>
+              </div>
+
+              <!-- Converted Output Band -->
+              <div class="result-panel" aria-live="polite">
+                <div class="result-primary">
+                  <span class="result-kicker" data-i18n="resultLabel">Converted Amount</span>
+                  <div id="result-loading-skeleton" class="result-skeleton hidden" aria-hidden="true"></div>
+                  <div id="result-value-display" class="result-figure-row">
+                    <span id="converted-amount" class="converted-amount">--</span>
+                    <span id="converted-code" class="converted-code">INR</span>
+                  </div>
+                  <p id="conversion-summary" class="conversion-summary"></p>
+                </div>
+
+                <div class="rate-breakdown">
+                  <div class="rate-metric">
+                    <span class="rate-metric-label" data-i18n="unitRateLabel">Exchange Rate</span>
+                    <span id="unit-rate" class="rate-metric-value">--</span>
+                  </div>
+                  <div class="rate-metric">
+                    <span class="rate-metric-label" data-i18n="inverseRateLabel">Inverse Rate</span>
+                    <span id="inverse-rate" class="rate-metric-value">--</span>
+                  </div>
+                </div>
+
+                <div class="result-actions">
+                  <button type="submit" id="save-conversion-btn" class="primary-btn" data-i18n="saveConversionBtn">
+                    Save to History
+                  </button>
+                  <button type="button" id="refresh-rates-btn" class="secondary-btn" data-i18n="refreshRatesBtn">
+                    Refresh Rates
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- Conversion History Surface -->
+          <section id="history-section" class="surface-card history-card" aria-labelledby="history-heading">
+            <div class="card-header">
+              <div>
+                <h2 id="history-heading" class="card-title" data-i18n="historyHeading">
+                  Recent Conversions
+                </h2>
+                <p class="card-subtitle" data-i18n="historySubtitle">
+                  Last 10 conversions saved locally in your browser.
+                </p>
+              </div>
+              <button type="button" id="clear-history-btn" class="text-action-btn" data-i18n="clearHistoryBtn">
+                Clear History
+              </button>
+            </div>
+
+            <div id="history-empty" class="empty-state">
+              <p class="empty-title" data-i18n="historyEmptyTitle">No conversions saved yet</p>
+              <p class="empty-body" data-i18n="historyEmptyBody">
+                Convert any currency pair and your recent calculations will appear here automatically.
+              </p>
+            </div>
+
+            <ul id="history-list" class="history-list hidden" aria-label="Recent conversions list"></ul>
+          </section>
+        </div>
+
+        <!-- Right Secondary Column: Quick Comparison Table -->
+        <aside class="secondary-column">
+          <section id="comparison-section" class="surface-card comparison-card" aria-labelledby="comparison-heading">
+            <div class="card-header">
+              <div>
+                <h2 id="comparison-heading" class="card-title" data-i18n="comparisonHeading">
+                  Quick Comparison Table
+                </h2>
+                <p class="card-subtitle" data-i18n="comparisonSubtitle">
+                  Preset conversion reference for your selected currency pair.
+                </p>
+              </div>
+              <span id="comparison-pair-label" class="pair-marker">USD → INR</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th scope="col" id="col-source-header">Amount (USD)</th>
+                    <th scope="col" class="text-end" id="col-target-header">Converted (INR)</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-tbody"></tbody>
+              </table>
+            </div>
+
+            <p class="table-footnote" data-i18n="comparisonRowHint">
+              Click any row to apply amount
+            </p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-note" data-i18n="footerNote">
+          Exchange rates are for informational reference. Offline rates activate automatically when disconnected.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>

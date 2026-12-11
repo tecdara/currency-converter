@@ -1,0 +1,6 @@
+{
+  "name": "Meridian FX",
+  "description": "Real-time multi-currency converter with offline fallback rates, five-language localization including Arabic RTL, quick comparison tables, and local conversion history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
